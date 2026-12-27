@@ -14,15 +14,14 @@
 
 const {
   PACKAGE_MANAGERS,
+  isSupportedPackageManager,
   getPackageManager,
   setPreferredPackageManager,
   setProjectPackageManager,
   getAvailablePackageManagers,
   detectFromLockFile,
-  detectFromPackageJson,
-  getSelectionPrompt
+  detectFromPackageJson
 } = require('./lib/package-manager');
-const { log } = require('./lib/utils');
 
 function showHelp() {
   console.log(`
@@ -115,7 +114,7 @@ function listAvailable() {
 }
 
 function setGlobal(pmName) {
-  if (!PACKAGE_MANAGERS[pmName]) {
+  if (!isSupportedPackageManager(pmName)) {
     console.error(`Error: Unknown package manager "${pmName}"`);
     console.error(`Available: ${Object.keys(PACKAGE_MANAGERS).join(', ')}`);
     process.exit(1);
@@ -138,7 +137,7 @@ function setGlobal(pmName) {
 }
 
 function setProject(pmName) {
-  if (!PACKAGE_MANAGERS[pmName]) {
+  if (!isSupportedPackageManager(pmName)) {
     console.error(`Error: Unknown package manager "${pmName}"`);
     console.error(`Available: ${Object.keys(PACKAGE_MANAGERS).join(', ')}`);
     process.exit(1);
@@ -176,7 +175,7 @@ if (args.includes('--list')) {
 const globalIdx = args.indexOf('--global');
 if (globalIdx !== -1) {
   const pmName = args[globalIdx + 1];
-  if (!pmName) {
+  if (!pmName || pmName.startsWith('-')) {
     console.error('Error: --global requires a package manager name');
     process.exit(1);
   }
@@ -187,7 +186,7 @@ if (globalIdx !== -1) {
 const projectIdx = args.indexOf('--project');
 if (projectIdx !== -1) {
   const pmName = args[projectIdx + 1];
-  if (!pmName) {
+  if (!pmName || pmName.startsWith('-')) {
     console.error('Error: --project requires a package manager name');
     process.exit(1);
   }
@@ -197,7 +196,7 @@ if (projectIdx !== -1) {
 
 // If just a package manager name is provided, set it globally
 const pmName = args[0];
-if (PACKAGE_MANAGERS[pmName]) {
+if (isSupportedPackageManager(pmName)) {
   setGlobal(pmName);
 } else {
   console.error(`Error: Unknown option or package manager "${pmName}"`);
